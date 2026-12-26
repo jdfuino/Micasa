@@ -204,9 +204,7 @@ kbd {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
+  flex-wrap: wrap;
   gap: 6px;
   padding: 7px 11px;
   background: rgba(24, 21, 18, 0.80);
@@ -217,15 +215,26 @@ kbd {
   transition: opacity 0.25s ease;
 }
 
-#top-hud::-webkit-scrollbar {
-  display: none;
-}
-
 .hud-brand {
   display: flex;
   align-items: center;
   gap: 9px;
   padding-right: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 1420px) {
+  .hud-brand {
+    display: none;
+  }
+  #top-hud {
+    justify-content: center;
+  }
+  .seg-btn, .tool-btn {
+    font-size: 11px;
+    padding: 5px 8px;
+  }
 }
 
 .brand-dot {
@@ -703,8 +712,15 @@ kbd {
     right: 6px;
     padding: 5px 8px;
     gap: 5px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
     justify-content: flex-start;
     border-radius: 11px;
+  }
+  #top-hud::-webkit-scrollbar {
+    display: none;
   }
   .hud-brand {
     display: none;
