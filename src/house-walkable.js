@@ -263,22 +263,35 @@ export function buildWalkableHouse(matCtrl) {
   addBotanicalCluster(lowerGroup, mat, 4.65, 0.08, -4.45, 1.15, 14);
 
   // =========================================================
-  // 1B. GROUND-FLOOR RECIBIDOR (Y = 0.08 .. 3.05 m) — Clean open space matching existing house
+  // 1B. GROUND-FLOOR RECIBIDOR / PATIO DE SERVICIO (Y = 0.08 .. 3.05 m) — Exact SketchUp layout
   // =========================================================
   const Y_P1 = 0.08;
-  // Existing ground-floor enclosure walls around stairwell/recibidor (X=10.05..13.65, Z=-6.26..-3.51)
+  // Wall X=10.05 (with small window under high stairs)
   rectTo(lowerGroup, 9.99, 10.11, Y_P1, Y0, -6.26, -3.51, mat.wallPlaster);
-  rectTo(lowerGroup, 10.05, 13.65, Y_P1, Y0, -3.57, -3.45, mat.wallPlaster);
-  // Existing ground-floor exterior wall X=13.65 with doorway opening at Z=-5.10..-4.15
-  rectTo(lowerGroup, 13.59, 13.71, Y_P1, Y0, -6.26, -5.10, mat.wallPlaster);
-  rectTo(lowerGroup, 13.59, 13.71, Y_P1, Y0, -4.15, -3.51, mat.wallPlaster);
-  rectTo(lowerGroup, 13.59, 13.71, Y_P1 + 2.20, Y0, -5.10, -4.15, mat.wallPlaster);
-  // Existing ground-floor entrance door (open inward)
-  const p1Door = new THREE.Group();
-  p1Door.position.set(13.63, Y_P1, -4.18);
-  p1Door.rotation.y = 1.35;
-  p1Door.add(box(0.042, 2.18, 0.88, mat.oakWood, 0, 1.09, -0.44));
-  lowerGroup.add(p1Door);
+  // Wall X=13.65 (front side): real sliding glass door & transom louvers connecting toward front living area!
+  rectTo(lowerGroup, 13.59, 13.71, Y_P1, Y0, -6.26, -5.45, mat.wallPlaster);
+  rectTo(lowerGroup, 13.59, 13.71, Y_P1 + 2.25, Y0, -5.45, -3.51, mat.wallPlaster);
+  rectTo(lowerGroup, 13.62, 13.68, Y_P1, Y_P1 + 2.25, -5.45, -3.51, mat.glassClear, false, false);
+  rectTo(lowerGroup, 13.60, 13.70, Y_P1 + 2.22, Y_P1 + 2.27, -5.45, -3.51, mat.blackMetal);
+  rectTo(lowerGroup, 13.60, 13.70, Y_P1, Y_P1 + 2.25, -4.48, -4.44, mat.blackMetal);
+
+  // Wall Z=-3.51 (interior wall): Tank + Table + Pet Wash Tub (Batea) + Window + Real Entry Doorway near X=10.25..11.05
+  rectTo(lowerGroup, 10.05, 10.25, Y_P1, Y0, -3.57, -3.45, mat.wallPlaster);
+  rectTo(lowerGroup, 10.25, 11.05, Y_P1 + 2.18, Y0, -3.57, -3.45, mat.wallPlaster); // Doorway header
+  rectTo(lowerGroup, 11.05, 13.65, Y_P1, Y0, -3.57, -3.45, mat.wallPlaster);
+  // Interior window above white table (X=11.95..12.85)
+  rectTo(lowerGroup, 11.95, 12.85, Y_P1 + 1.15, Y_P1 + 1.85, -3.58, -3.44, mat.blackMetal);
+  rectTo(lowerGroup, 11.99, 12.81, Y_P1 + 1.19, Y_P1 + 1.81, -3.55, -3.47, mat.glassClear, false, false);
+  // Cylindrical water tank in corner (X=13.22, Z=-3.95)
+  const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 1.95, 24), mat.wallPlaster);
+  tank.position.set(13.22, Y_P1 + 0.975, -3.95);
+  tank.castShadow = true;
+  lowerGroup.add(tank);
+  // White table + Pet Wash Basin (Batea) along Z=-3.82 (X=11.35..12.82)
+  rectTo(lowerGroup, 11.90, 12.82, Y_P1 + 0.72, Y_P1 + 0.78, -4.12, -3.57, mat.ceramicWhite);
+  rectTo(lowerGroup, 12.76, 12.82, Y_P1, Y_P1 + 0.72, -4.12, -3.57, mat.ceramicWhite);
+  rectTo(lowerGroup, 11.32, 11.90, Y_P1, Y_P1 + 0.78, -4.12, -3.57, mat.ceramicWhite);
+  rectTo(lowerGroup, 11.40, 11.82, Y_P1 + 0.76, Y_P1 + 0.80, -4.04, -3.65, mat.walnut); // Pet wash basin interior
 
   // =========================================================
   // 2. REGISTERED CUSTOMIZABLE FLOOR SLABS (Y = 2.88 .. 3.05 m)
