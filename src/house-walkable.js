@@ -263,38 +263,22 @@ export function buildWalkableHouse(matCtrl) {
   addBotanicalCluster(lowerGroup, mat, 4.65, 0.08, -4.45, 1.15, 14);
 
   // =========================================================
-  // 1B. GROUND-FLOOR RECIBIDOR & ENTRY DOOR PROPOSAL (Y = 0.08 .. 3.05 m)
+  // 1B. GROUND-FLOOR RECIBIDOR (Y = 0.08 .. 3.05 m) — Clean open space matching existing house
   // =========================================================
   const Y_P1 = 0.08;
   // Existing ground-floor enclosure walls around stairwell/recibidor (X=10.05..13.65, Z=-6.26..-3.51)
   rectTo(lowerGroup, 9.99, 10.11, Y_P1, Y0, -6.26, -3.51, mat.wallPlaster);
   rectTo(lowerGroup, 10.05, 13.65, Y_P1, Y0, -3.57, -3.45, mat.wallPlaster);
-  // Existing ground-floor exterior wall X=13.65 with doorway opening at Z=-5.66..-4.76
-  rectTo(lowerGroup, 13.59, 13.71, Y_P1, Y0, -6.26, -5.66, mat.wallPlaster);
-  rectTo(lowerGroup, 13.59, 13.71, Y_P1, Y0, -4.76, -3.51, mat.wallPlaster);
-  rectTo(lowerGroup, 13.59, 13.71, Y_P1 + 2.20, Y0, -5.66, -4.76, mat.wallPlaster);
+  // Existing ground-floor exterior wall X=13.65 with doorway opening at Z=-5.10..-4.15
+  rectTo(lowerGroup, 13.59, 13.71, Y_P1, Y0, -6.26, -5.10, mat.wallPlaster);
+  rectTo(lowerGroup, 13.59, 13.71, Y_P1, Y0, -4.15, -3.51, mat.wallPlaster);
+  rectTo(lowerGroup, 13.59, 13.71, Y_P1 + 2.20, Y0, -5.10, -4.15, mat.wallPlaster);
   // Existing ground-floor entrance door (open inward)
   const p1Door = new THREE.Group();
-  p1Door.position.set(13.63, Y_P1, -4.78);
+  p1Door.position.set(13.63, Y_P1, -4.18);
   p1Door.rotation.y = 1.35;
-  p1Door.add(box(0.042, 2.18, 0.86, mat.oakWood, 0, 1.09, -0.43));
+  p1Door.add(box(0.042, 2.18, 0.88, mat.oakWood, 0, 1.09, -0.44));
   lowerGroup.add(p1Door);
-
-  // Proposed private partition & walnut entry door at the foot of the stairs (separating 2nd floor access from ground floor!)
-  // Longitudinal partition under stair railing Z=-5.42 (X=10.05..12.50 solid, doorway Z=-5.42 at X=12.50..13.38)
-  rectTo(lowerGroup, 10.05, 12.50, Y_P1, Y0, -5.47, -5.37, mat.wallPlaster);
-  rectTo(lowerGroup, 12.50, 13.65, Y_P1 + 2.22, Y0, -5.47, -5.37, mat.wallPlaster);
-  rectTo(lowerGroup, 13.38, 13.65, Y_P1, Y0, -5.47, -5.37, mat.wallPlaster);
-  // Door jambs & solid walnut private apartment entry door at X=12.50..13.38, Z=-5.42
-  rectTo(lowerGroup, 12.50, 12.54, Y_P1, Y_P1 + 2.22, -5.49, -5.35, mat.walnut);
-  rectTo(lowerGroup, 13.34, 13.38, Y_P1, Y_P1 + 2.22, -5.49, -5.35, mat.walnut);
-  rectTo(lowerGroup, 12.50, 13.38, Y_P1 + 2.18, Y_P1 + 2.22, -5.49, -5.35, mat.walnut);
-  const footDoor = new THREE.Group();
-  footDoor.position.set(12.54, Y_P1, -5.42);
-  footDoor.rotation.y = 1.25; // swings outward into ground-floor Recibidor so stairs stay clear!
-  footDoor.add(box(0.80, 2.16, 0.045, mat.walnut, 0.40, 1.08, 0));
-  footDoor.add(box(0.05, 0.20, 0.06, mat.blackMetal, 0.72, 1.04, 0));
-  lowerGroup.add(footDoor);
 
   // =========================================================
   // 2. REGISTERED CUSTOMIZABLE FLOOR SLABS (Y = 2.88 .. 3.05 m)

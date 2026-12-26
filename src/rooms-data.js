@@ -254,7 +254,4 @@ export const COLLIDERS_GROUND_FLOOR = [
   [10.05, 13.70, -3.58, -3.40],  // Bottom wall Z=-3.51
   [10.05, 13.70, -6.40, -6.22],  // Back party wall Z=-6.26
   [13.56, 13.80, -6.40, -3.40],  // Right wall X=13.65
-  // Partition Z=-5.42 leaving doorway open at X=12.50..13.38
-  [10.05, 12.50, -5.48, -5.36],
-  [13.38, 13.65, -5.48, -5.36],
 ];
