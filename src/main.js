@@ -325,6 +325,11 @@ function bootstrap() {
   // 6. Keyboard, Mouse Drag, Pointer-Lock, Double-Click-to-Walk & Mobile Touch Controls
   window.addEventListener('keydown', (e) => {
     state.keys[e.code] = true;
+    if (e.code === 'KeyF' && state.started) {
+      toggleZenMode();
+    } else if (e.code === 'Escape' && document.body.classList.contains('zen-mode')) {
+      setZenMode(false);
+    }
   });
   window.addEventListener('keyup', (e) => {
     state.keys[e.code] = false;
@@ -681,6 +686,34 @@ function bootstrap() {
   document.getElementById('btn-help').addEventListener('click', () => {
     welcomeModal.classList.remove('hidden');
   });
+
+  // Zen / Fullscreen Mode (hides HUD bars on mobile & desktop, requests browser fullscreen when supported)
+  const btnFullscreen = document.getElementById('btn-fullscreen');
+  const btnExitZen = document.getElementById('btn-exit-zen');
+
+  function setZenMode(enabled) {
+    document.body.classList.toggle('zen-mode', enabled);
+    btnFullscreen.classList.toggle('active', enabled);
+    btnExitZen.classList.toggle('hidden', !enabled);
+    if (enabled) {
+      finishesPanel.classList.add('hidden');
+      btnToggleFinishes.classList.remove('active');
+      detailCard.classList.add('hidden');
+      const el = document.documentElement;
+      if (el.requestFullscreen && !document.fullscreenElement) {
+        el.requestFullscreen().catch(() => {});
+      }
+    } else if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+
+  function toggleZenMode() {
+    setZenMode(!document.body.classList.contains('zen-mode'));
+  }
+
+  btnFullscreen.addEventListener('click', toggleZenMode);
+  btnExitZen.addEventListener('click', () => setZenMode(false));
 
   // Resize Handler
   window.addEventListener('resize', () => {
