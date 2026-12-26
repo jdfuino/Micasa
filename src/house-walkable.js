@@ -282,12 +282,7 @@ export function buildWalkableHouse(matCtrl) {
   // Interior window above white table (X=11.95..12.85)
   rectTo(lowerGroup, 11.95, 12.85, Y_P1 + 1.15, Y_P1 + 1.85, -3.58, -3.44, mat.blackMetal);
   rectTo(lowerGroup, 11.99, 12.81, Y_P1 + 1.19, Y_P1 + 1.81, -3.55, -3.47, mat.glassClear, false, false);
-  // Cylindrical water tank in corner (X=13.22, Z=-3.95)
-  const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 1.95, 24), mat.wallPlaster);
-  tank.position.set(13.22, Y_P1 + 0.975, -3.95);
-  tank.castShadow = true;
-  lowerGroup.add(tank);
-  // White table + Pet Wash Basin (Batea) along Z=-3.82 (X=11.35..12.82)
+  // White table + Pet Wash Basin (Batea) along Z=-3.82 (water tank removed for clear stair access!)
   rectTo(lowerGroup, 11.90, 12.82, Y_P1 + 0.72, Y_P1 + 0.78, -4.12, -3.57, mat.ceramicWhite);
   rectTo(lowerGroup, 12.76, 12.82, Y_P1, Y_P1 + 0.72, -4.12, -3.57, mat.ceramicWhite);
   rectTo(lowerGroup, 11.32, 11.90, Y_P1, Y_P1 + 0.78, -4.12, -3.57, mat.ceramicWhite);
@@ -436,19 +431,19 @@ export function buildWalkableHouse(matCtrl) {
   ]);
   addWallZ(-2.40, -0.15, 10.05, 0.12, []);
 
-  // Straight Wooden Staircase (full run down to 1st floor!)
-  for (let i = 0; i < 12; i++) {
-    const sx0 = 10.05 + i * 0.27;
-    const sx1 = sx0 + 0.29;
-    const sy = Y0 - i * 0.235;
+  // Straight Wooden Staircase (11 treads ending at X=12.85 leaving a comfortable 80 cm bottom landing before X=13.65!)
+  for (let i = 0; i < 11; i++) {
+    const sx0 = 10.05 + i * 0.255;
+    const sx1 = sx0 + 0.275;
+    const sy = Y0 - i * 0.255;
     rectTo(lowerGroup, sx0, sx1, sy - 0.06, sy, -6.26, -5.44, mat.walnut);
-    rectTo(lowerGroup, sx1 - 0.02, sx1, sy - 0.235, sy - 0.06, -6.26, -5.44, mat.creamCabinet);
+    rectTo(lowerGroup, sx1 - 0.02, sx1, sy - 0.255, sy - 0.06, -6.26, -5.44, mat.creamCabinet);
   }
   // Open tempered-glass & black-steel railings + sloped stair railing with stringer down to P1
   addGlassRailingZ(lowerGroup, mat, -5.42, -3.51, Y0, 10.05);
   addGlassRailingX(lowerGroup, mat, 10.05, 13.65, Y0, -3.51);
   // Sloped glass & black-steel railing + stringer attached directly along the stair flight down to P1!
-  addSlopedStairRailingX(lowerGroup, mat, 10.05, Y0, 13.28, Y0 - 11 * 0.235, -5.42);
+  addSlopedStairRailingX(lowerGroup, mat, 10.05, Y0, 12.85, Y0 - 10 * 0.255, -5.42);
 
   // Fluted Walnut Cube (Lavado + Baño 2) with Space-Saving Sliding Barn Doors (Puertas Corredizas Tipo Granero)
   addWallZ(-6.26, -3.46, 13.65, 0.12, [], mat.wallPlaster);

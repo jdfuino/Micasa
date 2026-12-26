@@ -288,9 +288,9 @@ function bootstrap() {
   }
 
   function floorHeightAt(x, z = -3.0, curEyeY = FLOOR_Y + EYE_HEIGHT) {
-    // Walkable straight staircase flight (X=10.05..13.28, Z=-6.26..-5.40)
-    if (x >= 10.02 && x <= 13.45 && z <= -5.38 && z >= -6.28) {
-      const t = THREE.MathUtils.clamp((x - 10.05) / (13.28 - 10.05), 0, 1);
+    // Walkable straight staircase flight (X=10.05..12.85, Z=-6.26..-5.40)
+    if (x >= 10.02 && x <= 13.05 && z <= -5.38 && z >= -6.28) {
+      const t = THREE.MathUtils.clamp((x - 10.05) / (12.85 - 10.05), 0, 1);
       return FLOOR_Y - t * (FLOOR_Y - 0.08);
     }
     // Ground-floor Recibidor when already downstairs
