@@ -658,7 +658,7 @@ function bootstrap() {
   function downloadScreenshot() {
     const link = document.createElement('a');
     const suffix = photoTracer.isActive() ? 'Raytracing_HD' : state.viewState.toUpperCase();
-    link.download = `Casa_Abuela_3D_${suffix}_${Date.now()}.png`;
+    link.download = `Mi_Proxima_Casa_3D_${suffix}_${Date.now()}.png`;
     link.href = renderer.domElement.toDataURL('image/png');
     link.click();
   }
