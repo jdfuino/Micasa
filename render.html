@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Casa Abuela — Render 3D Fotorrealista Exacto (Propuesta v3)</title>
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #ded7cc; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .preload-assets { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/node_modules/three/build/three.module.js",
+        "three/addons/": "/node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="preload-assets">
+    <img id="tex-walnut" src="/assets/walnut.jpg" alt="" />
+    <img id="tex-madera" src="/assets/madera.jpg" alt="" />
+    <img id="tex-stone" src="/assets/stone.jpg" alt="" />
+    <img id="tex-granite" src="/assets/granite.jpg" alt="" />
+  </div>
+  <script type="module" src="./render-still.js"></script>
+</body>
+</html>
