@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { ROOMS, FLOOR_Y, TERRACE_Y, EYE_HEIGHT, COLLIDERS_AFTER, COLLIDERS_BEFORE } from './rooms-data.js';
+import { ROOMS, FLOOR_Y, TERRACE_Y, EYE_HEIGHT, COLLIDERS_AFTER, COLLIDERS_BEFORE, COLLIDERS_GROUND_FLOOR } from './rooms-data.js';
 import { loadPhotoImages, createMaterialsController } from './materials-manager.js';
 import { buildWalkableHouse } from './house-walkable.js';
 import { loadBeforeModel } from './before-loader.js';
@@ -287,7 +287,16 @@ function bootstrap() {
     };
   }
 
-  function floorHeightAt(x) {
+  function floorHeightAt(x, z = -3.0, curEyeY = FLOOR_Y + EYE_HEIGHT) {
+    // Walkable straight staircase flight (X=10.05..13.28, Z=-6.26..-5.40)
+    if (x >= 10.02 && x <= 13.45 && z <= -5.38 && z >= -6.28) {
+      const t = THREE.MathUtils.clamp((x - 10.05) / (13.28 - 10.05), 0, 1);
+      return FLOOR_Y - t * (FLOOR_Y - 0.08);
+    }
+    // Ground-floor Recibidor when already downstairs
+    if (curEyeY < 2.15 + EYE_HEIGHT && x >= 10.0 && x <= 13.7 && z >= -6.28 && z <= -3.45) {
+      return 0.08;
+    }
     if (state.viewState === 'before') {
       return x > 10.05 ? 3.25 : 3.05;
     }
@@ -297,7 +306,15 @@ function bootstrap() {
   // 5. Sliding Circle-vs-AABB Collision Physics
   const PLAYER_R = 0.20;
   function collidesAt(nx, nz) {
-    const boxes = state.viewState === 'before' ? COLLIDERS_BEFORE : COLLIDERS_AFTER;
+    const isDownstairs = fpsCamera.position.y < 2.15 + EYE_HEIGHT;
+    let boxes;
+    if (isDownstairs && state.viewState === 'after') {
+      boxes = COLLIDERS_GROUND_FLOOR;
+    } else if (state.viewState === 'before') {
+      boxes = COLLIDERS_BEFORE;
+    } else {
+      boxes = COLLIDERS_AFTER;
+    }
     for (let i = 0; i < boxes.length; i++) {
       const [x0, x1, z0, z1] = boxes[i];
       const cx = Math.max(x0, Math.min(nx, x1));
@@ -400,7 +417,7 @@ function bootstrap() {
         const tx = h.point.x;
         const tz = h.point.z;
         if (!collidesAt(tx, tz)) {
-          const ty = floorHeightAt(tx) + EYE_HEIGHT;
+          const ty = floorHeightAt(tx, tz, fpsCamera.position.y) + EYE_HEIGHT;
           const lookAhead = [
             tx - Math.sin(state.yaw) * 2.0,
             ty - 0.1,
@@ -523,7 +540,7 @@ function bootstrap() {
   // 8. Interactive 2D Minimap
   const minimapCanvas = document.getElementById('minimap-canvas');
   const minimap = createMinimap(minimapCanvas, (wx, wz) => {
-    const ty = floorHeightAt(wx) + EYE_HEIGHT;
+    const ty = floorHeightAt(wx, wz, fpsCamera.position.y) + EYE_HEIGHT;
     const look = [
       wx - Math.sin(state.yaw) * 2.5,
       ty - 0.1,
@@ -580,7 +597,7 @@ function bootstrap() {
     if (beforeModel) beforeModel.visible = isBefore;
     labelsLayer.classList.toggle('hidden', isBefore || !state.showLabels);
     // Snap eye height immediately to Before/After slab elevation
-    fpsCamera.position.y = floorHeightAt(fpsCamera.position.x) + EYE_HEIGHT;
+    fpsCamera.position.y = floorHeightAt(fpsCamera.position.x, fpsCamera.position.z, fpsCamera.position.y) + EYE_HEIGHT;
   }
   btnModeAfter.addEventListener('click', () => switchBeforeAfter('after'));
   btnModeBefore.addEventListener('click', () => switchBeforeAfter('before'));
@@ -734,12 +751,18 @@ function bootstrap() {
   function updateRoomAwareness() {
     const px = fpsCamera.position.x;
     const pz = fpsCamera.position.z;
+    const py = fpsCamera.position.y;
     let found = null;
-    for (const r of ROOMS) {
-      const b = r.bounds;
-      if (px >= b.x0 && px <= b.x1 && pz >= b.z0 && pz <= b.z1) {
-        found = r;
-        break;
+    if (py < 2.15 + EYE_HEIGHT) {
+      found = ROOMS.find((r) => r.id === 'planta_baja');
+    } else {
+      for (const r of ROOMS) {
+        if (r.id === 'planta_baja') continue;
+        const b = r.bounds;
+        if (px >= b.x0 && px <= b.x1 && pz >= b.z0 && pz <= b.z1) {
+          found = r;
+          break;
+        }
       }
     }
     if (found && found.id !== state.activeRoomId) {
@@ -866,8 +889,8 @@ function bootstrap() {
         const dz = (-cosY * forward - sinY * strafe) * speed * dt;
         movePlayer(dx, dz);
       }
-      // Smoothly adapt eye height to floor slab / terrace step
-      const targetY = floorHeightAt(fpsCamera.position.x) + EYE_HEIGHT;
+      // Smoothly adapt eye height to floor slab / terrace step / staircase flight
+      const targetY = floorHeightAt(fpsCamera.position.x, fpsCamera.position.z, fpsCamera.position.y) + EYE_HEIGHT;
       fpsCamera.position.y = THREE.MathUtils.lerp(fpsCamera.position.y, targetY, Math.min(1, dt * 12));
     }
 

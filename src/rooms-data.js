@@ -70,6 +70,19 @@ export const ROOMS = [
     mapColor: '#e7e5e4',
   },
   {
+    id: 'planta_baja',
+    name: 'Recibidor Planta Baja (Acceso P1)',
+    shortName: '🪜 Planta Baja',
+    dims: '3.60 × 2.75 m',
+    area: 'Acceso P1',
+    notes: 'Vista desde el recibidor de Planta Baja al pie de la escalera con la propuesta de puerta privada hacia el 2do piso.',
+    bounds: { x0: 10.05, x1: 13.65, z0: -6.26, z1: -3.51 },
+    labelPos: [11.85, 1.85, -4.55],
+    camPos: [11.35, 0.08 + EYE_HEIGHT, -3.95],
+    camLook: [12.95, 0.08 + 1.25, -5.65],
+    mapColor: '#d6d3d1',
+  },
+  {
     id: 'galeria',
     name: 'Galería, Pasillo (1.10 m) y Tragaluz',
     shortName: 'Tragaluz',
@@ -176,8 +189,9 @@ export const COLLIDERS_AFTER = [
   // VOID 1: Tragaluz safety block (cannot fall into X=2.45..5.62, Z=-6.28..-3.33)
   [2.44, 5.63, -6.28, -3.32],
 
-  // VOID 2: Stairwell safety block (cannot fall into X=10.03..13.68, Z=-6.28..-3.48)
-  [10.03, 13.68, -6.28, -3.48],
+  // VOID 2: Stairwell railing safety block (keeps Z=-5.40..-3.48 blocked, leaves stair flight Z=-6.26..-5.42 walkable!)
+  [10.03, 13.68, -5.40, -3.48],
+  [13.40, 13.68, -6.28, -5.38],
 
   // Rear dividing wall Z=-3.36 (doorway open at X=1.18..2.08)
   [0.15, 1.18, -3.43, -3.29],
@@ -230,5 +244,17 @@ export const COLLIDERS_BEFORE = [
   [22.42, 23.00, -6.80, 0.40],
   [21.28, 22.70, -6.40, -3.48],
   [2.44, 5.63, -6.28, -3.32],   // Tragaluz void safety
-  [10.03, 13.68, -6.28, -3.48], // Stairwell void safety
+  [10.03, 13.68, -5.40, -3.48], // Stairwell railing safety (stairs Z=-6.26..-5.42 walkable!)
+  [13.40, 13.68, -6.28, -5.38],
+];
+
+// Ground-floor Recibidor colliders when walking downstairs (Y < 2.2m)
+export const COLLIDERS_GROUND_FLOOR = [
+  [9.85, 10.12, -6.40, -3.40],   // Left wall X=10.05
+  [10.05, 13.70, -3.58, -3.40],  // Bottom wall Z=-3.51
+  [10.05, 13.70, -6.40, -6.22],  // Back party wall Z=-6.26
+  [13.56, 13.80, -6.40, -3.40],  // Right wall X=13.65
+  // Partition Z=-5.42 leaving doorway open at X=12.50..13.38
+  [10.05, 12.50, -5.48, -5.36],
+  [13.38, 13.65, -5.48, -5.36],
 ];

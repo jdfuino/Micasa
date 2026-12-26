@@ -91,7 +91,7 @@ export function createMinimap(canvas, onTeleportXZ) {
       drawBox(0.15, 5.58, -3.28, -0.15, '#dbeafe', '#475569', 1, 'Cuarto actual');
     } else {
       for (const r of ROOMS) {
-        if (r.id === 'galeria') continue;
+        if (r.id === 'galeria' || r.id === 'planta_baja') continue;
         const b = r.bounds;
         const lbl = MAP_LABELS[r.id] ?? r.shortName;
         drawBox(b.x0, b.x1, b.z0, b.z1, r.mapColor, 'rgba(68,64,60,0.65)', 0.9, lbl);
