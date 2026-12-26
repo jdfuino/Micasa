@@ -232,8 +232,8 @@ kbd {
     left: 50%;
     right: auto;
     transform: translateX(-50%);
-    width: auto;
-    max-width: min(860px, calc(100vw - 24px));
+    width: min(840px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
     justify-content: center;
     padding: 6px 12px;
   }
