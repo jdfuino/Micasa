@@ -229,7 +229,16 @@ kbd {
     display: none;
   }
   #top-hud {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: fit-content;
+    max-width: calc(100vw - 24px);
     justify-content: center;
+    padding: 6px 10px;
+  }
+  body.zen-mode #top-hud {
+    transform: translateX(-50%) translateY(-6px);
   }
   .seg-btn, .tool-btn {
     font-size: 11px;
@@ -710,6 +719,9 @@ kbd {
     top: 6px;
     left: 6px;
     right: 6px;
+    transform: none;
+    width: auto;
+    max-width: none;
     padding: 5px 8px;
     gap: 5px;
     flex-wrap: nowrap;
@@ -718,6 +730,9 @@ kbd {
     scrollbar-width: none;
     justify-content: flex-start;
     border-radius: 11px;
+  }
+  body.zen-mode #top-hud {
+    transform: translateY(-6px);
   }
   #top-hud::-webkit-scrollbar {
     display: none;
