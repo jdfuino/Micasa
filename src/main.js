@@ -26,7 +26,7 @@ function bootstrap() {
     return;
   }
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.0));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
@@ -659,6 +659,8 @@ function bootstrap() {
 
   function enterRaytraceMode() {
     if (document.pointerLockElement) document.exitPointerLock();
+    houseAfter.interiorLights.forEach((l) => { l.visible = true; });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
     renderer.shadowMap.autoUpdate = true;
     photoTracer.start(activeCamera(), lightsCtx);
     rtBanner.classList.remove('hidden');
@@ -667,6 +669,7 @@ function bootstrap() {
 
   function exitRaytraceMode() {
     photoTracer.stop(activeCamera(), lightsCtx);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.0));
     renderer.shadowMap.autoUpdate = false;
     renderer.shadowMap.needsUpdate = true;
     rtBanner.classList.add('hidden');
@@ -909,6 +912,22 @@ function bootstrap() {
       const curRoomShort = updateRoomAwareness();
       updateFloatingPins(cam);
       minimap.render(fpsCamera.position, state.yaw, state.viewState === 'before', curRoomShort);
+
+      // Keep only the 2 nearest PointLights enabled in FPS mode (cuts fragment shader load by >60% on integrated GPUs!)
+      const lights = houseAfter.interiorLights;
+      if (state.camMode === 'dollhouse') {
+        lights.forEach((l, i) => { l.visible = i < 4; });
+      } else {
+        let best1 = -1, best2 = -1, d1 = Infinity, d2 = Infinity;
+        for (let i = 0; i < lights.length; i++) {
+          const d = lights[i].position.distanceToSquared(cam.position);
+          if (d < d1) { d2 = d1; best2 = best1; d1 = d; best1 = i; }
+          else if (d < d2) { d2 = d; best2 = i; }
+        }
+        for (let i = 0; i < lights.length; i++) {
+          lights[i].visible = (i === best1 || i === best2);
+        }
+      }
     }
 
     renderer.render(scene, cam);

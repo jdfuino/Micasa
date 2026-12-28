@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { scaledMat } from '../textures.js';
 
 export function buildWalkableHouse(matCtrl) {
@@ -26,7 +27,7 @@ export function buildWalkableHouse(matCtrl) {
 
   function rbox(w, h, d, radius, material, x, y, z, cast = true, receive = true) {
     const r = Math.min(radius, w * 0.45, h * 0.45, d * 0.45);
-    const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 4, r), material);
+    const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, r), material);
     m.position.set(x, y, z);
     m.castShadow = cast;
     m.receiveShadow = receive;
@@ -966,19 +967,39 @@ function addSlopedStairRailingX(group, mat, xTop, yTop, xBot, yBot, zCenter) {
 }
 
 function addIronSlatRailingZ(group, mat, z0, z1, y0, xCenter) {
-  group.add(boxMesh(0.04, 0.04, z1 - z0, mat.blackMetal, xCenter, y0 + 1.05, (z0 + z1) * 0.5));
-  group.add(boxMesh(0.04, 0.04, z1 - z0, mat.blackMetal, xCenter, y0 + 0.06, (z0 + z1) * 0.5));
+  const geos = [];
+  const addG = (w, h, d, x, y, z) => {
+    const g = new THREE.BoxGeometry(w, h, d);
+    g.translate(x, y, z);
+    geos.push(g);
+  };
+  addG(0.04, 0.04, z1 - z0, xCenter, y0 + 1.05, (z0 + z1) * 0.5);
+  addG(0.04, 0.04, z1 - z0, xCenter, y0 + 0.06, (z0 + z1) * 0.5);
   for (let pz = z0; pz <= z1; pz += 0.12) {
-    group.add(boxMesh(0.02, 1.04, 0.02, mat.blackMetal, xCenter, y0 + 0.53, pz));
+    addG(0.02, 1.04, 0.02, xCenter, y0 + 0.53, pz);
   }
+  const merged = new THREE.Mesh(mergeGeometries(geos), mat.blackMetal);
+  merged.castShadow = false;
+  merged.receiveShadow = true;
+  group.add(merged);
 }
 
 function addIronSlatRailingX(group, mat, x0, x1, y0, zCenter) {
-  group.add(boxMesh(x1 - x0, 0.04, 0.04, mat.blackMetal, (x0 + x1) * 0.5, y0 + 1.05, zCenter));
-  group.add(boxMesh(x1 - x0, 0.04, 0.04, mat.blackMetal, (x0 + x1) * 0.5, y0 + 0.06, zCenter));
+  const geos = [];
+  const addG = (w, h, d, x, y, z) => {
+    const g = new THREE.BoxGeometry(w, h, d);
+    g.translate(x, y, z);
+    geos.push(g);
+  };
+  addG(x1 - x0, 0.04, 0.04, (x0 + x1) * 0.5, y0 + 1.05, zCenter);
+  addG(x1 - x0, 0.04, 0.04, (x0 + x1) * 0.5, y0 + 0.06, zCenter);
   for (let px = x0; px <= x1; px += 0.12) {
-    group.add(boxMesh(0.02, 1.04, 0.02, mat.blackMetal, px, y0 + 0.53, zCenter));
+    addG(0.02, 1.04, 0.02, px, y0 + 0.53, zCenter);
   }
+  const merged = new THREE.Mesh(mergeGeometries(geos), mat.blackMetal);
+  merged.castShadow = false;
+  merged.receiveShadow = true;
+  group.add(merged);
 }
 
 function addGlazedPartitionX(lowerGroup, upperGroup, mat, x0, x1, y0, zCenter) {
@@ -1035,18 +1056,18 @@ function addToilet(group, rbox, mat, x, y, z, rotY = 0) {
   g.rotation.y = rotY;
 
   // Sculpted one-piece ceramic skirt/base connecting bowl cleanly to wall
-  g.add(rbox(0.28, 0.38, 0.34, 0.05, mat.ceramicWhite, 0, 0.19, -0.09, true, true));
+  g.add(rbox(0.28, 0.38, 0.34, 0.05, mat.ceramicWhite, 0, 0.19, -0.09, false, true));
 
   // Oval sculpted ceramic bowl with hollow interior
   const bowl = new THREE.Mesh(getToiletBowlGeo(), mat.ceramicWhite);
   bowl.scale.set(0.95, 1.0, 1.18);
   bowl.position.set(0, 0.0, 0.08);
-  bowl.castShadow = true;
+  bowl.castShadow = false;
   bowl.receiveShadow = true;
   g.add(bowl);
 
   // Soft-close seat ring + closed rounded lid + chrome hinges
-  const seat = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.022, 10, 24), mat.ceramicWhite);
+  const seat = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.022, 8, 18), mat.ceramicWhite);
   seat.rotation.x = Math.PI * 0.5;
   seat.scale.set(0.95, 1.16, 1.0);
   seat.position.set(0, 0.395, 0.08);
@@ -1058,9 +1079,9 @@ function addToilet(group, rbox, mat, x, y, z, rotY = 0) {
   g.add(boxMesh(0.03, 0.018, 0.03, mat.chromeSteel, 0.08, 0.41, -0.10, false));
 
   // Rounded porcelain tank + dual-flush chrome/brass push button on top
-  g.add(rbox(0.36, 0.38, 0.16, 0.035, mat.ceramicWhite, 0, 0.57, -0.19, true, true));
+  g.add(rbox(0.36, 0.38, 0.16, 0.035, mat.ceramicWhite, 0, 0.57, -0.19, false, true));
   g.add(rbox(0.375, 0.028, 0.175, 0.012, mat.ceramicWhite, 0, 0.765, -0.19, false, true));
-  const flushBtn = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.012, 16), mat.chromeSteel);
+  const flushBtn = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.012, 12), mat.chromeSteel);
   flushBtn.position.set(0, 0.782, -0.19);
   g.add(flushBtn);
 
@@ -1085,9 +1106,9 @@ function addVesselSinkAndFaucet(group, mat, x, y, z, radius = 0.18, height = 0.1
     new THREE.Vector2(radius * 0.60, 0.02),
     new THREE.Vector2(0.0, 0.018),
   ];
-  const basinGeo = new THREE.LatheGeometry(pts, 28);
+  const basinGeo = new THREE.LatheGeometry(pts, 20);
   const basin = new THREE.Mesh(basinGeo, mat.ceramicWhite);
-  basin.castShadow = true;
+  basin.castShadow = false;
   basin.receiveShadow = true;
   g.add(basin);
 
@@ -1340,53 +1361,55 @@ function getLeafGeometry() {
 }
 
 function addBotanicalCluster(group, mat, x, y, z, scale = 1.0, count = 12) {
-  const g = new THREE.Group();
-  g.position.set(x, y, z);
   const leafGeo = getLeafGeometry();
-  const mats = [mat.foliage, mat.foliageLight, mat.foliageDeep];
+  const dummy = new THREE.Object3D();
+  const geos = [];
   for (let i = 0; i < count; i++) {
     const ang = (i / count) * Math.PI * 2 + (i % 3) * 0.31;
     const ring = (i % 3) / 3;
-    const leaf = new THREE.Mesh(leafGeo, mats[i % 3]);
     const s = scale * (0.75 + (i % 4) * 0.16);
-    leaf.scale.set(s, s * 1.15, s);
-    leaf.position.set(Math.cos(ang) * 0.06 * scale, (0.08 + ring * 0.18) * scale, Math.sin(ang) * 0.06 * scale);
-    leaf.rotation.order = 'YXZ';
-    leaf.rotation.y = ang;
-    leaf.rotation.x = 0.38 + ring * 0.55;
-    leaf.castShadow = false;
-    g.add(leaf);
+    dummy.position.set(x + Math.cos(ang) * 0.06 * scale, y + (0.08 + ring * 0.18) * scale, z + Math.sin(ang) * 0.06 * scale);
+    dummy.rotation.order = 'YXZ';
+    dummy.rotation.set(0.38 + ring * 0.55, ang, 0);
+    dummy.scale.set(s, s * 1.15, s);
+    dummy.updateMatrix();
+    const g = leafGeo.clone();
+    g.applyMatrix4(dummy.matrix);
+    geos.push(g);
   }
-  group.add(g);
+  const mesh = new THREE.Mesh(mergeGeometries(geos), mat.foliage);
+  mesh.castShadow = false;
+  group.add(mesh);
 }
 
 function addCascadingVines(group, mat, x, y, z, scale = 1.0, zDir = 1) {
-  const g = new THREE.Group();
-  g.position.set(x, y, z);
   const leafGeo = getLeafGeometry();
-  const mats = [mat.foliage, mat.foliageLight, mat.foliageDeep];
+  const dummy = new THREE.Object3D();
+  const geos = [];
   for (let i = 0; i < 8; i++) {
     const ang = (i / 8) * Math.PI * 2 + (i % 3) * 0.2;
-    const leaf = new THREE.Mesh(leafGeo, mats[i % 3]);
     const s = scale * (0.52 + (i % 3) * 0.14);
-    leaf.scale.set(s, s, s);
-    leaf.position.set(Math.cos(ang) * 0.05 * scale, 0.04 * scale, Math.sin(ang) * 0.04 * scale);
-    leaf.rotation.order = 'YXZ';
-    leaf.rotation.y = ang;
-    leaf.rotation.x = 0.45 + (i % 3) * 0.25;
-    leaf.castShadow = false;
-    g.add(leaf);
+    dummy.position.set(x + Math.cos(ang) * 0.05 * scale, y + 0.04 * scale, z + Math.sin(ang) * 0.04 * scale);
+    dummy.rotation.order = 'YXZ';
+    dummy.rotation.set(0.45 + (i % 3) * 0.25, ang, 0);
+    dummy.scale.set(s, s, s);
+    dummy.updateMatrix();
+    const g = leafGeo.clone();
+    g.applyMatrix4(dummy.matrix);
+    geos.push(g);
   }
   for (let k = 0; k < 4; k++) {
-    const leaf = new THREE.Mesh(leafGeo, mats[k % 3]);
     const s = scale * (0.52 - k * 0.05);
-    leaf.scale.set(s, s * 1.15, s);
-    leaf.position.set(((k % 3) - 1) * 0.06 * scale, -0.06 * scale - k * 0.11 * scale, zDir * 0.04 * scale);
-    leaf.rotation.order = 'YXZ';
-    leaf.rotation.y = (zDir > 0 ? 0 : Math.PI) + ((k % 3) - 1) * 0.35;
-    leaf.rotation.x = 1.48;
-    leaf.castShadow = false;
-    g.add(leaf);
+    dummy.position.set(x + ((k % 3) - 1) * 0.06 * scale, y - 0.06 * scale - k * 0.11 * scale, z + zDir * 0.04 * scale);
+    dummy.rotation.order = 'YXZ';
+    dummy.rotation.set(1.48, (zDir > 0 ? 0 : Math.PI) + ((k % 3) - 1) * 0.35, 0);
+    dummy.scale.set(s, s * 1.15, s);
+    dummy.updateMatrix();
+    const g = leafGeo.clone();
+    g.applyMatrix4(dummy.matrix);
+    geos.push(g);
   }
-  group.add(g);
+  const mesh = new THREE.Mesh(mergeGeometries(geos), mat.foliageDeep);
+  mesh.castShadow = false;
+  group.add(mesh);
 }
