@@ -471,28 +471,23 @@ export function buildWalkableHouse(matCtrl) {
   // =========================================================
   // 5. BESPOKE FURNITURE & INTERIOR LAMPS
   // =========================================================
-  // Baño Principal
+  // Baño Principal (sculpted vessel sinks, curved brass faucets, complete shower & one-piece toilet)
   addSplitBox(0.15, 0.17, Y0, Y0 + H_FULL - 0.03, -6.26, -3.36, scaledMat(mat.bathStone, 2.9, 2.8, 1.2), false);
   addSplitBox(0.15, 2.45, Y0, Y0 + H_FULL - 0.03, -6.26, -6.24, scaledMat(mat.bathStone, 2.3, 2.8, 1.2), false);
   rectTo(lowerGroup, 0.18, 0.72, Y0 + 0.32, Y0 + 0.82, -5.22, -3.56, mat.walnut);
   rectTo(lowerGroup, 0.17, 0.74, Y0 + 0.82, Y0 + 0.87, -5.24, -3.54, mat.quartzCream);
   for (const bz of [-4.80, -3.96]) {
-    const basin = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.15, 0.12, 24), mat.ceramicWhite);
-    basin.position.set(0.46, Y0 + 0.93, bz);
-    basin.castShadow = true;
-    lowerGroup.add(basin);
-    rectTo(lowerGroup, 0.18, 0.30, Y0 + 1.00, Y0 + 1.03, bz - 0.02, bz + 0.02, mat.brassMetal);
+    addVesselSinkAndFaucet(lowerGroup, mat, 0.48, Y0 + 0.87, bz, 0.19, 0.11, 'x+');
     rectTo(lowerGroup, 0.16, 0.175, Y0 + 1.08, Y0 + 1.88, bz - 0.30, bz + 0.30, mat.warmGlow, false, false);
     rectTo(lowerGroup, 0.175, 0.19, Y0 + 1.11, Y0 + 1.85, bz - 0.27, bz + 0.27, mat.mirror);
   }
   rectTo(lowerGroup, 1.22, 2.43, Y0, Y0 + 0.03, -6.24, -5.22, scaledMat(mat.bathStone, 1.2, 1.0, 0.9));
+  rectTo(lowerGroup, 1.32, 2.32, Y0 + 0.028, Y0 + 0.034, -6.14, -6.06, mat.chromeSteel, false, false); // linear drain
   addSplitBox(1.22, 2.15, Y0 + 0.03, Y0 + 2.15, -5.22, -5.20, mat.glassClear, false);
   addSplitBox(1.20, 1.23, Y0 + 0.03, Y0 + 2.15, -5.23, -5.19, mat.blackMetal, false);
-  const shHead = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.02, 24), mat.brassMetal);
-  shHead.position.set(1.85, Y0 + 2.08, -5.90);
-  upperGroup.add(shHead);
+  addRainShower(lowerGroup, upperGroup, mat, 1.85, -6.24, Y0, 0, 1);
   rectTo(lowerGroup, 1.65, 2.43, Y0, Y0 + 1.15, -4.95, -4.83, mat.bathStone);
-  addToilet(lowerGroup, mat, 2.08, Y0, -4.45, 0);
+  addToilet(lowerGroup, rbox, mat, 2.08, Y0, -4.45, 0);
 
   // Habitación Principal
   addSculptedBed(lowerGroup, rbox, box, mat, 0.22, Y0, -1.78, 2.04, 1.78, 'x+', true);
@@ -555,13 +550,15 @@ export function buildWalkableHouse(matCtrl) {
   rectTo(lowerGroup, 13.72, 14.40, Y0, Y0 + 0.89, -6.22, -5.52, mat.flutedWalnut);
 
   rectTo(lowerGroup, 13.72, 14.62, Y0, Y0 + 0.03, -5.00, -3.54, scaledMat(mat.bathStone, 0.9, 1.4, 1.0));
+  rectTo(lowerGroup, 13.80, 14.52, Y0 + 0.028, Y0 + 0.034, -4.92, -4.84, mat.chromeSteel, false, false);
   addSplitBox(14.60, 14.62, Y0 + 0.03, Y0 + 2.15, -5.00, -4.12, mat.glassClear, false);
-  addToilet(lowerGroup, mat, 15.08, Y0, -4.75, Math.PI * 0.5);
+  addRainShower(lowerGroup, upperGroup, mat, 14.16, -5.00, Y0, 0, 1);
+  addToilet(lowerGroup, rbox, mat, 15.08, Y0, -4.75, Math.PI * 0.5);
   rectTo(lowerGroup, 15.18, 15.68, Y0 + 0.38, Y0 + 0.84, -4.35, -3.60, mat.walnut);
   rectTo(lowerGroup, 15.17, 15.69, Y0 + 0.84, Y0 + 0.88, -4.37, -3.58, mat.quartzCream);
-  const b2sink = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.13, 0.10, 20), mat.ceramicWhite);
-  b2sink.position.set(15.44, Y0 + 0.93, -3.98);
-  lowerGroup.add(b2sink);
+  addVesselSinkAndFaucet(lowerGroup, mat, 15.42, Y0 + 0.88, -3.98, 0.16, 0.10, 'x-');
+  rectTo(lowerGroup, 15.67, 15.685, Y0 + 1.08, Y0 + 1.84, -4.26, -3.70, mat.warmGlow, false, false);
+  rectTo(lowerGroup, 15.655, 15.67, Y0 + 1.11, Y0 + 1.81, -4.23, -3.73, mat.mirror);
 
   // Comedor
   lowerGroup.add(rbox(1.04, 0.055, 1.86, 0.02, mat.oakWood, 14.70, Y0 + 0.74, -1.75));
@@ -1006,16 +1003,139 @@ function addSlidingTerraceWallZ(lowerGroup, upperGroup, mat, z0, z1, y0, xCenter
   }
 }
 
-function addToilet(group, mat, x, y, z, rotY = 0) {
+let _toiletBowlGeo = null;
+function getToiletBowlGeo() {
+  if (_toiletBowlGeo) return _toiletBowlGeo;
+  const pts = [
+    new THREE.Vector2(0.0, 0.0),
+    new THREE.Vector2(0.13, 0.0),
+    new THREE.Vector2(0.14, 0.14),
+    new THREE.Vector2(0.18, 0.34),
+    new THREE.Vector2(0.185, 0.39),
+    new THREE.Vector2(0.155, 0.39),
+    new THREE.Vector2(0.135, 0.24),
+    new THREE.Vector2(0.06, 0.16),
+    new THREE.Vector2(0.0, 0.15),
+  ];
+  _toiletBowlGeo = new THREE.LatheGeometry(pts, 24);
+  return _toiletBowlGeo;
+}
+
+function addToilet(group, rbox, mat, x, y, z, rotY = 0) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   g.rotation.y = rotY;
-  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.34, 20), mat.ceramicWhite);
-  bowl.position.set(0, 0.24, 0.06);
+
+  // Sculpted one-piece ceramic skirt/base connecting bowl cleanly to wall
+  g.add(rbox(0.28, 0.38, 0.34, 0.05, mat.ceramicWhite, 0, 0.19, -0.09, true, true));
+
+  // Oval sculpted ceramic bowl with hollow interior
+  const bowl = new THREE.Mesh(getToiletBowlGeo(), mat.ceramicWhite);
+  bowl.scale.set(0.95, 1.0, 1.18);
+  bowl.position.set(0, 0.0, 0.08);
   bowl.castShadow = true;
+  bowl.receiveShadow = true;
   g.add(bowl);
-  g.add(boxMesh(0.36, 0.42, 0.15, mat.ceramicWhite, 0, 0.48, -0.19));
+
+  // Soft-close seat ring + closed rounded lid + chrome hinges
+  const seat = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.022, 10, 24), mat.ceramicWhite);
+  seat.rotation.x = Math.PI * 0.5;
+  seat.scale.set(0.95, 1.16, 1.0);
+  seat.position.set(0, 0.395, 0.08);
+  g.add(seat);
+
+  const lid = rbox(0.32, 0.024, 0.39, 0.012, mat.ceramicWhite, 0, 0.415, 0.07, false, true);
+  g.add(lid);
+  g.add(boxMesh(0.03, 0.018, 0.03, mat.chromeSteel, -0.08, 0.41, -0.10, false));
+  g.add(boxMesh(0.03, 0.018, 0.03, mat.chromeSteel, 0.08, 0.41, -0.10, false));
+
+  // Rounded porcelain tank + dual-flush chrome/brass push button on top
+  g.add(rbox(0.36, 0.38, 0.16, 0.035, mat.ceramicWhite, 0, 0.57, -0.19, true, true));
+  g.add(rbox(0.375, 0.028, 0.175, 0.012, mat.ceramicWhite, 0, 0.765, -0.19, false, true));
+  const flushBtn = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.012, 16), mat.chromeSteel);
+  flushBtn.position.set(0, 0.782, -0.19);
+  g.add(flushBtn);
+
   group.add(g);
+}
+
+function addVesselSinkAndFaucet(group, mat, x, y, z, radius = 0.18, height = 0.11, dir = 'x+') {
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  if (dir === 'x-') g.rotation.y = Math.PI;
+
+  // Hollow sculpted ceramic vessel basin (Lathe profile)
+  const pts = [
+    new THREE.Vector2(0.0, 0.0),
+    new THREE.Vector2(radius * 0.72, 0.0),
+    new THREE.Vector2(radius * 0.94, height * 0.45),
+    new THREE.Vector2(radius, height),
+    new THREE.Vector2(radius - 0.018, height),
+    new THREE.Vector2(radius * 0.82, height * 0.42),
+    new THREE.Vector2(radius * 0.60, 0.02),
+    new THREE.Vector2(0.0, 0.018),
+  ];
+  const basinGeo = new THREE.LatheGeometry(pts, 28);
+  const basin = new THREE.Mesh(basinGeo, mat.ceramicWhite);
+  basin.castShadow = true;
+  basin.receiveShadow = true;
+  g.add(basin);
+
+  // Brass pop-up drain cap in center of bowl
+  const drain = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.006, 16), mat.brassMetal);
+  drain.position.set(0, 0.021, 0);
+  g.add(drain);
+
+  // High-arc gooseneck monoblock faucet in brushed brass behind the basin
+  const fx = -radius - 0.055;
+  const fBase = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.018, 16), mat.brassMetal);
+  fBase.position.set(fx, 0.009, 0);
+  g.add(fBase);
+  const fStem = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.015, 0.19, 14), mat.brassMetal);
+  fStem.position.set(fx, 0.105, 0);
+  g.add(fStem);
+  const spoutArch = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.010, 10, 18, Math.PI), mat.brassMetal);
+  spoutArch.position.set(fx + 0.055, 0.20, 0);
+  g.add(spoutArch);
+  const aerator = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.011, 0.025, 12), mat.brassMetal);
+  aerator.position.set(fx + 0.11, 0.188, 0);
+  g.add(aerator);
+  // Side mixer lever
+  const lever = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.065, 10), mat.brassMetal);
+  lever.rotation.x = Math.PI * 0.5;
+  lever.position.set(fx, 0.055, 0.032);
+  g.add(lever);
+
+  group.add(g);
+}
+
+function addRainShower(lowerGroup, upperGroup, mat, x, wallZ, y0, dirX = 0, dirZ = 1) {
+  // Wall thermostatic mixer plate + lever + handshower rail in lowerGroup
+  const plate = boxMesh(0.14, 0.20, 0.016, mat.brassMetal, x, y0 + 1.12, wallZ + dirZ * 0.012, false);
+  lowerGroup.add(plate);
+  const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.032, 16), mat.brassMetal);
+  dial.rotation.x = Math.PI * 0.5;
+  dial.position.set(x, y0 + 1.15, wallZ + dirZ * 0.028);
+  lowerGroup.add(dial);
+  const mixLever = boxMesh(0.016, 0.06, 0.022, mat.brassMetal, x, y0 + 1.06, wallZ + dirZ * 0.032, false);
+  lowerGroup.add(mixLever);
+
+  // Overhead wall-mounted shower arm + rain shower head in upperGroup (no floating disc!)
+  const armLen = 0.34;
+  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, armLen, 12), mat.brassMetal);
+  arm.rotation.x = Math.PI * 0.5;
+  arm.position.set(x, y0 + 2.16, wallZ + dirZ * (armLen * 0.5));
+  upperGroup.add(arm);
+  const escutcheon = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.012, 16), mat.brassMetal);
+  escutcheon.rotation.x = Math.PI * 0.5;
+  escutcheon.position.set(x, y0 + 2.16, wallZ + dirZ * 0.01);
+  upperGroup.add(escutcheon);
+  const dropPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.08, 12), mat.brassMetal);
+  dropPipe.position.set(x, y0 + 2.12, wallZ + dirZ * armLen);
+  upperGroup.add(dropPipe);
+  const head = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.145, 0.018, 24), mat.brassMetal);
+  head.position.set(x, y0 + 2.08, wallZ + dirZ * armLen);
+  upperGroup.add(head);
 }
 
 // =========================================================
