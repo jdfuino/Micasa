@@ -1056,13 +1056,13 @@ function addToilet(group, rbox, mat, x, y, z, rotY = 0) {
   g.rotation.y = rotY;
 
   // Sculpted one-piece ceramic skirt/base connecting bowl cleanly to wall
-  g.add(rbox(0.28, 0.38, 0.34, 0.05, mat.ceramicWhite, 0, 0.19, -0.09, false, true));
+  g.add(rbox(0.28, 0.38, 0.34, 0.05, mat.ceramicWhite, 0, 0.19, -0.09, true, true));
 
   // Oval sculpted ceramic bowl with hollow interior
   const bowl = new THREE.Mesh(getToiletBowlGeo(), mat.ceramicWhite);
   bowl.scale.set(0.95, 1.0, 1.18);
   bowl.position.set(0, 0.0, 0.08);
-  bowl.castShadow = false;
+  bowl.castShadow = true;
   bowl.receiveShadow = true;
   g.add(bowl);
 
@@ -1106,9 +1106,9 @@ function addVesselSinkAndFaucet(group, mat, x, y, z, radius = 0.18, height = 0.1
     new THREE.Vector2(radius * 0.60, 0.02),
     new THREE.Vector2(0.0, 0.018),
   ];
-  const basinGeo = new THREE.LatheGeometry(pts, 20);
+  const basinGeo = new THREE.LatheGeometry(pts, 24);
   const basin = new THREE.Mesh(basinGeo, mat.ceramicWhite);
-  basin.castShadow = false;
+  basin.castShadow = true;
   basin.receiveShadow = true;
   g.add(basin);
 
@@ -1363,7 +1363,8 @@ function getLeafGeometry() {
 function addBotanicalCluster(group, mat, x, y, z, scale = 1.0, count = 12) {
   const leafGeo = getLeafGeometry();
   const dummy = new THREE.Object3D();
-  const geos = [];
+  const buckets = [[], [], []];
+  const mats = [mat.foliage, mat.foliageLight, mat.foliageDeep];
   for (let i = 0; i < count; i++) {
     const ang = (i / count) * Math.PI * 2 + (i % 3) * 0.31;
     const ring = (i % 3) / 3;
@@ -1375,11 +1376,14 @@ function addBotanicalCluster(group, mat, x, y, z, scale = 1.0, count = 12) {
     dummy.updateMatrix();
     const g = leafGeo.clone();
     g.applyMatrix4(dummy.matrix);
-    geos.push(g);
+    buckets[i % 3].push(g);
   }
-  const mesh = new THREE.Mesh(mergeGeometries(geos), mat.foliage);
-  mesh.castShadow = false;
-  group.add(mesh);
+  buckets.forEach((geos, idx) => {
+    if (!geos.length) return;
+    const mesh = new THREE.Mesh(mergeGeometries(geos), mats[idx]);
+    mesh.castShadow = false;
+    group.add(mesh);
+  });
 }
 
 function addCascadingVines(group, mat, x, y, z, scale = 1.0, zDir = 1) {

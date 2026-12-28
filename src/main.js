@@ -26,7 +26,7 @@ function bootstrap() {
     return;
   }
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.0));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
@@ -669,7 +669,7 @@ function bootstrap() {
 
   function exitRaytraceMode() {
     photoTracer.stop(activeCamera(), lightsCtx);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.0));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     renderer.shadowMap.autoUpdate = false;
     renderer.shadowMap.needsUpdate = true;
     rtBanner.classList.add('hidden');
@@ -913,20 +913,16 @@ function bootstrap() {
       updateFloatingPins(cam);
       minimap.render(fpsCamera.position, state.yaw, state.viewState === 'before', curRoomShort);
 
-      // Keep only the 2 nearest PointLights enabled in FPS mode (cuts fragment shader load by >60% on integrated GPUs!)
+      // Keep the 3 nearest PointLights enabled in FPS mode (full open-plan lighting quality, half the shader cost!)
       const lights = houseAfter.interiorLights;
       if (state.camMode === 'dollhouse') {
-        lights.forEach((l, i) => { l.visible = i < 4; });
+        lights.forEach((l) => { l.visible = true; });
       } else {
-        let best1 = -1, best2 = -1, d1 = Infinity, d2 = Infinity;
-        for (let i = 0; i < lights.length; i++) {
-          const d = lights[i].position.distanceToSquared(cam.position);
-          if (d < d1) { d2 = d1; best2 = best1; d1 = d; best1 = i; }
-          else if (d < d2) { d2 = d; best2 = i; }
-        }
-        for (let i = 0; i < lights.length; i++) {
-          lights[i].visible = (i === best1 || i === best2);
-        }
+        const ranked = lights
+          .map((l, idx) => ({ idx, d: l.position.distanceToSquared(cam.position) }))
+          .sort((a, b) => a.d - b.d);
+        const keep = new Set([ranked[0]?.idx, ranked[1]?.idx, ranked[2]?.idx]);
+        lights.forEach((l, idx) => { l.visible = keep.has(idx); });
       }
     }
 
