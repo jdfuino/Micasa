@@ -1184,7 +1184,7 @@ function getLeafGeometry() {
   return geo;
 }
 
-function addBotanicalCluster(group, mat, x, y, z, scale = 1.0, count = 16) {
+function addBotanicalCluster(group, mat, x, y, z, scale = 1.0, count = 12) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   const leafGeo = getLeafGeometry();
@@ -1199,7 +1199,7 @@ function addBotanicalCluster(group, mat, x, y, z, scale = 1.0, count = 16) {
     leaf.rotation.order = 'YXZ';
     leaf.rotation.y = ang;
     leaf.rotation.x = 0.38 + ring * 0.55;
-    leaf.castShadow = true;
+    leaf.castShadow = false;
     g.add(leaf);
   }
   group.add(g);
@@ -1210,8 +1210,8 @@ function addCascadingVines(group, mat, x, y, z, scale = 1.0, zDir = 1) {
   g.position.set(x, y, z);
   const leafGeo = getLeafGeometry();
   const mats = [mat.foliage, mat.foliageLight, mat.foliageDeep];
-  for (let i = 0; i < 12; i++) {
-    const ang = (i / 12) * Math.PI * 2 + (i % 3) * 0.2;
+  for (let i = 0; i < 8; i++) {
+    const ang = (i / 8) * Math.PI * 2 + (i % 3) * 0.2;
     const leaf = new THREE.Mesh(leafGeo, mats[i % 3]);
     const s = scale * (0.52 + (i % 3) * 0.14);
     leaf.scale.set(s, s, s);
@@ -1219,10 +1219,10 @@ function addCascadingVines(group, mat, x, y, z, scale = 1.0, zDir = 1) {
     leaf.rotation.order = 'YXZ';
     leaf.rotation.y = ang;
     leaf.rotation.x = 0.45 + (i % 3) * 0.25;
-    leaf.castShadow = true;
+    leaf.castShadow = false;
     g.add(leaf);
   }
-  for (let k = 0; k < 5; k++) {
+  for (let k = 0; k < 4; k++) {
     const leaf = new THREE.Mesh(leafGeo, mats[k % 3]);
     const s = scale * (0.52 - k * 0.05);
     leaf.scale.set(s, s * 1.15, s);
@@ -1230,7 +1230,7 @@ function addCascadingVines(group, mat, x, y, z, scale = 1.0, zDir = 1) {
     leaf.rotation.order = 'YXZ';
     leaf.rotation.y = (zDir > 0 ? 0 : Math.PI) + ((k % 3) - 1) * 0.35;
     leaf.rotation.x = 1.48;
-    leaf.castShadow = true;
+    leaf.castShadow = false;
     g.add(leaf);
   }
   group.add(g);

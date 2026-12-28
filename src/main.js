@@ -26,9 +26,11 @@ function bootstrap() {
     return;
   }
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.96;
   container.appendChild(renderer.domElement);
@@ -116,8 +118,7 @@ function bootstrap() {
     }
     return beforeLoading;
   }
-  // Preload SketchUp "Antes" model in background after initial frame
-  setTimeout(ensureBeforeLoaded, 900);
+  // Load SketchUp "Antes" model on-demand when clicking Antes (avoids blocking initial FPS on laptops!)
 
   // 3. Global Dynamic Lights (Mañana / Atardecer / Noche)
   const hemi = new THREE.HemisphereLight(0xfffaf0, 0x9b8f80, 0.42);
@@ -127,7 +128,7 @@ function bootstrap() {
   sun.position.set(29, 25, 11);
   sun.target.position.set(11.3, 3.1, -3.2);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(1536, 1536);
   sun.shadow.camera.near = 4;
   sun.shadow.camera.far = 75;
   sun.shadow.camera.left = -22;
@@ -211,6 +212,7 @@ function bootstrap() {
       photoTracer.stop(activeCamera(), lightsCtx);
       photoTracer.start(activeCamera(), lightsCtx);
     }
+    renderer.shadowMap.needsUpdate = true;
   }
 
   // 4. Cameras: First-Person Camera + Dollhouse Orbit Camera
@@ -573,6 +575,7 @@ function bootstrap() {
       orbitControls.target.set(11.3, 3.1, -3.15);
       orbitControls.update();
     }
+    renderer.shadowMap.needsUpdate = true;
   }
   btnCamFps.addEventListener('click', () => switchCamMode('fps'));
   btnCamDollhouse.addEventListener('click', () => switchCamMode('dollhouse'));
@@ -598,6 +601,7 @@ function bootstrap() {
     labelsLayer.classList.toggle('hidden', isBefore || !state.showLabels);
     // Snap eye height immediately to Before/After slab elevation
     fpsCamera.position.y = floorHeightAt(fpsCamera.position.x, fpsCamera.position.z, fpsCamera.position.y) + EYE_HEIGHT;
+    renderer.shadowMap.needsUpdate = true;
   }
   btnModeAfter.addEventListener('click', () => switchBeforeAfter('after'));
   btnModeBefore.addEventListener('click', () => switchBeforeAfter('before'));
@@ -655,6 +659,7 @@ function bootstrap() {
 
   function enterRaytraceMode() {
     if (document.pointerLockElement) document.exitPointerLock();
+    renderer.shadowMap.autoUpdate = true;
     photoTracer.start(activeCamera(), lightsCtx);
     rtBanner.classList.remove('hidden');
     btnRaytrace.classList.add('active');
@@ -662,6 +667,8 @@ function bootstrap() {
 
   function exitRaytraceMode() {
     photoTracer.stop(activeCamera(), lightsCtx);
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
     rtBanner.classList.add('hidden');
     btnRaytrace.classList.remove('active');
   }
@@ -835,6 +842,7 @@ function bootstrap() {
   }
 
   let lastTime = performance.now();
+  let lastHudKey = '';
 
   function animate(now) {
     requestAnimationFrame(animate);
@@ -895,9 +903,13 @@ function bootstrap() {
     }
 
     const cam = activeCamera();
-    const curRoomShort = updateRoomAwareness();
-    updateFloatingPins(cam);
-    minimap.render(fpsCamera.position, state.yaw, state.viewState === 'before', curRoomShort);
+    const hudKey = `${cam.position.x.toFixed(2)},${cam.position.y.toFixed(2)},${cam.position.z.toFixed(2)},${state.yaw.toFixed(3)},${state.pitch.toFixed(3)},${state.camMode},${state.viewState},${state.showLabels}`;
+    if (hudKey !== lastHudKey) {
+      lastHudKey = hudKey;
+      const curRoomShort = updateRoomAwareness();
+      updateFloatingPins(cam);
+      minimap.render(fpsCamera.position, state.yaw, state.viewState === 'before', curRoomShort);
+    }
 
     renderer.render(scene, cam);
   }
