@@ -456,7 +456,7 @@ export function buildWalkableHouse(matCtrl) {
   // Sliding Barn Door for Lavado (along X=15.865 face): track Z=-6.02..-4.18, leaf slid open to Z=-5.20..-4.36
   addSlidingBarnDoorZ(lowerGroup, upperGroup, cutCapsGroup, box, mat, 15.865, Y0, -6.02, -4.18, -5.20, -4.36, -1);
 
-  addWallX(13.65, 15.75, -3.46, 0.12, [
+  addWallX(13.65, 15.75, -3.45, 0.10, [
     { x0: 14.78, x1: 15.58, y0: Y0, y1: Y0 + 2.20, type: 'open_frame', doorMat: mat.walnut },
   ], mat.walnut);
   addFlutedSlatsX(13.67, 15.73, -3.40, [[14.76, 15.60]], Y0 + 2.20);
@@ -488,7 +488,7 @@ export function buildWalkableHouse(matCtrl) {
   addSplitBox(1.20, 1.23, Y0 + 0.03, Y0 + 2.15, -5.23, -5.19, mat.blackMetal, false);
   addRainShower(lowerGroup, upperGroup, mat, 1.85, -6.24, Y0, 0, 1);
   rectTo(lowerGroup, 1.65, 2.43, Y0, Y0 + 1.15, -4.95, -4.83, mat.bathStone);
-  addToilet(lowerGroup, rbox, mat, 2.08, Y0, -4.57, 0);
+  addToilet(lowerGroup, rbox, mat, 2.02, Y0, -4.57, 0);
 
   // Habitación Principal
   addSculptedBed(lowerGroup, rbox, box, mat, 0.22, Y0, -1.78, 2.04, 1.78, 'x+', true);
@@ -550,22 +550,22 @@ export function buildWalkableHouse(matCtrl) {
   lowerGroup.add(drumRing);
   rectTo(lowerGroup, 13.72, 14.40, Y0, Y0 + 0.89, -6.22, -5.52, mat.flutedWalnut);
 
-  // Baño 2 — Ergonomic layout matching reference: clear entry, WC left near drain, 90x80cm corner shower, vanity facing door!
-  // 1. Compact corner shower (X=13.71..14.61, Z=-5.01..-4.21) with L-shaped glass screen
-  rectTo(lowerGroup, 13.71, 14.61, Y0, Y0 + 0.03, -5.01, -4.21, scaledMat(mat.bathStone, 0.9, 0.8, 1.0));
-  rectTo(lowerGroup, 13.79, 14.51, Y0 + 0.028, Y0 + 0.034, -4.93, -4.85, mat.chromeSteel, false, false);
-  addSplitBox(14.59, 14.61, Y0 + 0.03, Y0 + 2.15, -5.01, -4.21, mat.glassClear, false);
-  addSplitBox(13.71, 14.61, Y0 + 0.03, Y0 + 2.15, -4.23, -4.21, mat.glassClear, false);
-  addSplitBox(14.58, 14.62, Y0 + 0.03, Y0 + 2.15, -4.24, -4.20, mat.blackMetal, false);
-  addRainShowerX(lowerGroup, upperGroup, mat, 13.71, -4.61, Y0, 1);
+  // Baño 2 — Ergonomic layout: 10cm front wall, 85x75cm corner shower, 76cm WC strip (38cm to each side), 45cm deep vanity facing barn door
+  // 1. Compact corner shower (X=13.71..14.56, Z=-5.01..-4.26) with L-shaped glass screen
+  rectTo(lowerGroup, 13.71, 14.56, Y0, Y0 + 0.03, -5.01, -4.26, scaledMat(mat.bathStone, 0.85, 0.75, 1.0));
+  rectTo(lowerGroup, 13.79, 14.47, Y0 + 0.028, Y0 + 0.034, -4.93, -4.85, mat.chromeSteel, false, false);
+  addSplitBox(14.54, 14.56, Y0 + 0.03, Y0 + 2.15, -5.01, -4.26, mat.glassClear, false);
+  addSplitBox(13.71, 14.56, Y0 + 0.03, Y0 + 2.15, -4.28, -4.26, mat.glassClear, false);
+  addSplitBox(14.53, 14.57, Y0 + 0.03, Y0 + 2.15, -4.29, -4.25, mat.blackMetal, false);
+  addRainShowerX(lowerGroup, upperGroup, mat, 13.71, -4.635, Y0, 1);
 
-  // 2. WC on left wall near entry (X=13.97, Z=-3.84, tank against X=13.71, facing +X)
-  addToilet(lowerGroup, rbox, mat, 13.97, Y0, -3.84, Math.PI * 0.5);
+  // 2. WC on left wall near entry (X=13.97, Z=-3.88, tank against X=13.71, facing +X -> 38cm clear to wall & glass!)
+  addToilet(lowerGroup, rbox, mat, 13.97, Y0, -3.88, Math.PI * 0.5);
 
-  // 3. Floating walnut vanity + vessel sink + brass faucet + backlit mirror on back wall (facing the barn door!)
-  rectTo(lowerGroup, 14.74, 15.66, Y0 + 0.38, Y0 + 0.84, -5.00, -4.52, mat.walnut);
-  rectTo(lowerGroup, 14.72, 15.68, Y0 + 0.84, Y0 + 0.88, -5.01, -4.50, mat.quartzCream);
-  addVesselSinkAndFaucet(lowerGroup, mat, 15.20, Y0 + 0.88, -4.74, 0.17, 0.10, 'z+');
+  // 3. Floating 45cm-deep walnut vanity + vessel sink + brass faucet + backlit mirror on back wall (facing the barn door!)
+  rectTo(lowerGroup, 14.74, 15.66, Y0 + 0.38, Y0 + 0.84, -5.00, -4.57, mat.walnut);
+  rectTo(lowerGroup, 14.72, 15.68, Y0 + 0.84, Y0 + 0.88, -5.01, -4.55, mat.quartzCream);
+  addVesselSinkAndFaucet(lowerGroup, mat, 15.20, Y0 + 0.88, -4.77, 0.16, 0.10, 'z+');
   rectTo(lowerGroup, 14.84, 15.56, Y0 + 1.08, Y0 + 1.84, -5.005, -4.99, mat.warmGlow, false, false);
   rectTo(lowerGroup, 14.87, 15.53, Y0 + 1.11, Y0 + 1.81, -4.99, -4.975, mat.mirror);
 

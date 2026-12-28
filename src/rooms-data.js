@@ -219,9 +219,9 @@ export const COLLIDERS_AFTER = [
   // Right wall X=15.75 (Lavado sliding barn doorway open at Z=-5.94..-5.14)
   [15.69, 15.88, -6.26, -5.94],
   [15.69, 15.88, -5.14, -3.46],
-  // Bottom wall Z=-3.46 (Baño 2 sliding barn doorway open at X=14.78..15.58)
-  [13.65, 14.78, -3.53, -3.32],
-  [15.58, 15.84, -3.53, -3.32],
+  // Bottom wall Z=-3.45 (10cm wall; Baño 2 sliding barn doorway open at X=14.78..15.58)
+  [13.65, 14.78, -3.50, -3.32],
+  [15.58, 15.84, -3.50, -3.32],
 
   // Terrace sliding glass wall X=18.85 (side fixed panels blocked, center Z=-4.58..-1.82 wide open!)
   [18.79, 18.91, -6.26, -4.58],
