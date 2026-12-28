@@ -549,16 +549,24 @@ export function buildWalkableHouse(matCtrl) {
   lowerGroup.add(drumRing);
   rectTo(lowerGroup, 13.72, 14.40, Y0, Y0 + 0.89, -6.22, -5.52, mat.flutedWalnut);
 
-  rectTo(lowerGroup, 13.72, 14.62, Y0, Y0 + 0.03, -5.00, -3.54, scaledMat(mat.bathStone, 0.9, 1.4, 1.0));
-  rectTo(lowerGroup, 13.80, 14.52, Y0 + 0.028, Y0 + 0.034, -4.92, -4.84, mat.chromeSteel, false, false);
-  addSplitBox(14.60, 14.62, Y0 + 0.03, Y0 + 2.15, -5.00, -4.12, mat.glassClear, false);
-  addRainShower(lowerGroup, upperGroup, mat, 14.16, -5.00, Y0, 0, 1);
-  addToilet(lowerGroup, rbox, mat, 15.41, Y0, -4.68, -Math.PI * 0.5);
-  rectTo(lowerGroup, 15.22, 15.68, Y0 + 0.38, Y0 + 0.84, -4.30, -3.56, mat.walnut);
-  rectTo(lowerGroup, 15.21, 15.69, Y0 + 0.84, Y0 + 0.88, -4.32, -3.54, mat.quartzCream);
-  addVesselSinkAndFaucet(lowerGroup, mat, 15.44, Y0 + 0.88, -3.94, 0.16, 0.10, 'x-');
-  rectTo(lowerGroup, 15.67, 15.685, Y0 + 1.08, Y0 + 1.84, -4.24, -3.66, mat.warmGlow, false, false);
-  rectTo(lowerGroup, 15.655, 15.67, Y0 + 1.11, Y0 + 1.81, -4.21, -3.69, mat.mirror);
+  // Baño 2 — Ergonomic layout matching reference: clear entry, WC left near drain, 90x80cm corner shower, vanity facing door!
+  // 1. Compact corner shower (X=13.71..14.61, Z=-5.01..-4.21) with L-shaped glass screen
+  rectTo(lowerGroup, 13.71, 14.61, Y0, Y0 + 0.03, -5.01, -4.21, scaledMat(mat.bathStone, 0.9, 0.8, 1.0));
+  rectTo(lowerGroup, 13.79, 14.51, Y0 + 0.028, Y0 + 0.034, -4.93, -4.85, mat.chromeSteel, false, false);
+  addSplitBox(14.59, 14.61, Y0 + 0.03, Y0 + 2.15, -5.01, -4.21, mat.glassClear, false);
+  addSplitBox(13.71, 14.61, Y0 + 0.03, Y0 + 2.15, -4.23, -4.21, mat.glassClear, false);
+  addSplitBox(14.58, 14.62, Y0 + 0.03, Y0 + 2.15, -4.24, -4.20, mat.blackMetal, false);
+  addRainShowerX(lowerGroup, upperGroup, mat, 13.71, -4.61, Y0, 1);
+
+  // 2. WC on left wall near entry (X=13.97, Z=-3.84, tank against X=13.71, facing +X)
+  addToilet(lowerGroup, rbox, mat, 13.97, Y0, -3.84, Math.PI * 0.5);
+
+  // 3. Floating walnut vanity + vessel sink + brass faucet + backlit mirror on back wall (facing the barn door!)
+  rectTo(lowerGroup, 14.74, 15.66, Y0 + 0.38, Y0 + 0.84, -5.00, -4.52, mat.walnut);
+  rectTo(lowerGroup, 14.72, 15.68, Y0 + 0.84, Y0 + 0.88, -5.01, -4.50, mat.quartzCream);
+  addVesselSinkAndFaucet(lowerGroup, mat, 15.20, Y0 + 0.88, -4.74, 0.17, 0.10, 'z+');
+  rectTo(lowerGroup, 14.84, 15.56, Y0 + 1.08, Y0 + 1.84, -5.005, -4.99, mat.warmGlow, false, false);
+  rectTo(lowerGroup, 14.87, 15.53, Y0 + 1.11, Y0 + 1.81, -4.99, -4.975, mat.mirror);
 
   // Comedor
   lowerGroup.add(rbox(1.04, 0.055, 1.86, 0.02, mat.oakWood, 14.70, Y0 + 0.74, -1.75));
@@ -1063,6 +1071,8 @@ function addVesselSinkAndFaucet(group, mat, x, y, z, radius = 0.18, height = 0.1
   const g = new THREE.Group();
   g.position.set(x, y, z);
   if (dir === 'x-') g.rotation.y = Math.PI;
+  else if (dir === 'z+') g.rotation.y = -Math.PI * 0.5;
+  else if (dir === 'z-') g.rotation.y = Math.PI * 0.5;
 
   // Hollow sculpted ceramic vessel basin (Lathe profile)
   const pts = [
@@ -1135,6 +1145,31 @@ function addRainShower(lowerGroup, upperGroup, mat, x, wallZ, y0, dirX = 0, dirZ
   upperGroup.add(dropPipe);
   const head = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.145, 0.018, 24), mat.brassMetal);
   head.position.set(x, y0 + 2.08, wallZ + dirZ * armLen);
+  upperGroup.add(head);
+}
+
+function addRainShowerX(lowerGroup, upperGroup, mat, wallX, z, y0, dirX = 1) {
+  lowerGroup.add(boxMesh(0.016, 0.20, 0.14, mat.brassMetal, wallX + dirX * 0.012, y0 + 1.12, z, false));
+  const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.032, 16), mat.brassMetal);
+  dial.rotation.z = Math.PI * 0.5;
+  dial.position.set(wallX + dirX * 0.028, y0 + 1.15, z);
+  lowerGroup.add(dial);
+  lowerGroup.add(boxMesh(0.022, 0.06, 0.016, mat.brassMetal, wallX + dirX * 0.032, y0 + 1.06, z, false));
+
+  const armLen = 0.34;
+  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, armLen, 12), mat.brassMetal);
+  arm.rotation.z = Math.PI * 0.5;
+  arm.position.set(wallX + dirX * (armLen * 0.5), y0 + 2.16, z);
+  upperGroup.add(arm);
+  const escutcheon = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.012, 16), mat.brassMetal);
+  escutcheon.rotation.z = Math.PI * 0.5;
+  escutcheon.position.set(wallX + dirX * 0.01, y0 + 2.16, z);
+  upperGroup.add(escutcheon);
+  const dropPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.08, 12), mat.brassMetal);
+  dropPipe.position.set(wallX + dirX * armLen, y0 + 2.12, z);
+  upperGroup.add(dropPipe);
+  const head = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.145, 0.018, 24), mat.brassMetal);
+  head.position.set(wallX + dirX * armLen, y0 + 2.08, z);
   upperGroup.add(head);
 }
 
