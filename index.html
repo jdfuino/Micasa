@@ -15,8 +15,8 @@
   </div>
   <div id="viewport-container"></div>
 
-  <!-- Floating 3D Room Measurement Pins -->
-  <div id="labels-layer"></div>
+  <!-- Floating 3D Room Measurement Pins (hidden by default until toggled) -->
+  <div id="labels-layer" class="hidden"></div>
 
   <!-- Crosshair shown only during Pointer-Lock FPS Game Mode -->
   <div id="crosshair" class="hidden">+</div>
@@ -95,7 +95,7 @@
 
     <!-- Tools & Raytracing -->
     <div class="hud-tools">
-      <button id="btn-toggle-labels" class="tool-btn active" title="Mostrar u ocultar cotas y áreas m²">📏 Cotas m²</button>
+      <button id="btn-toggle-labels" class="tool-btn" title="Mostrar u ocultar cotas y áreas m²">📏 Cotas m²</button>
       <button id="btn-toggle-finishes" class="tool-btn" title="Cambiar pisos, muros y acabados en vivo">🎨 Acabados</button>
       <button id="btn-raytrace" class="tool-btn accent" title="Renderizar ángulo actual con sombras suaves e iluminación progresiva tipo V-Ray">✨ Foto Raytracing</button>
       <button id="btn-screenshot" class="tool-btn" title="Descargar imagen PNG de la vista actual">📸</button>

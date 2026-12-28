@@ -235,7 +235,7 @@ function bootstrap() {
     camMode: 'fps',       // 'fps' | 'dollhouse'
     viewState: 'after',   // 'after' | 'before'
     timeOfDay: 'morning',
-    showLabels: true,
+    showLabels: false,
     yaw: 0,
     pitch: 0,
     keys: {},
