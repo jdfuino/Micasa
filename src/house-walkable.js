@@ -487,7 +487,7 @@ export function buildWalkableHouse(matCtrl) {
   addSplitBox(1.20, 1.23, Y0 + 0.03, Y0 + 2.15, -5.23, -5.19, mat.blackMetal, false);
   addRainShower(lowerGroup, upperGroup, mat, 1.85, -6.24, Y0, 0, 1);
   rectTo(lowerGroup, 1.65, 2.43, Y0, Y0 + 1.15, -4.95, -4.83, mat.bathStone);
-  addToilet(lowerGroup, rbox, mat, 2.08, Y0, -4.45, 0);
+  addToilet(lowerGroup, rbox, mat, 2.08, Y0, -4.57, 0);
 
   // Habitación Principal
   addSculptedBed(lowerGroup, rbox, box, mat, 0.22, Y0, -1.78, 2.04, 1.78, 'x+', true);
@@ -553,12 +553,12 @@ export function buildWalkableHouse(matCtrl) {
   rectTo(lowerGroup, 13.80, 14.52, Y0 + 0.028, Y0 + 0.034, -4.92, -4.84, mat.chromeSteel, false, false);
   addSplitBox(14.60, 14.62, Y0 + 0.03, Y0 + 2.15, -5.00, -4.12, mat.glassClear, false);
   addRainShower(lowerGroup, upperGroup, mat, 14.16, -5.00, Y0, 0, 1);
-  addToilet(lowerGroup, rbox, mat, 15.08, Y0, -4.75, Math.PI * 0.5);
-  rectTo(lowerGroup, 15.18, 15.68, Y0 + 0.38, Y0 + 0.84, -4.35, -3.60, mat.walnut);
-  rectTo(lowerGroup, 15.17, 15.69, Y0 + 0.84, Y0 + 0.88, -4.37, -3.58, mat.quartzCream);
-  addVesselSinkAndFaucet(lowerGroup, mat, 15.42, Y0 + 0.88, -3.98, 0.16, 0.10, 'x-');
-  rectTo(lowerGroup, 15.67, 15.685, Y0 + 1.08, Y0 + 1.84, -4.26, -3.70, mat.warmGlow, false, false);
-  rectTo(lowerGroup, 15.655, 15.67, Y0 + 1.11, Y0 + 1.81, -4.23, -3.73, mat.mirror);
+  addToilet(lowerGroup, rbox, mat, 15.41, Y0, -4.68, -Math.PI * 0.5);
+  rectTo(lowerGroup, 15.22, 15.68, Y0 + 0.38, Y0 + 0.84, -4.30, -3.56, mat.walnut);
+  rectTo(lowerGroup, 15.21, 15.69, Y0 + 0.84, Y0 + 0.88, -4.32, -3.54, mat.quartzCream);
+  addVesselSinkAndFaucet(lowerGroup, mat, 15.44, Y0 + 0.88, -3.94, 0.16, 0.10, 'x-');
+  rectTo(lowerGroup, 15.67, 15.685, Y0 + 1.08, Y0 + 1.84, -4.24, -3.66, mat.warmGlow, false, false);
+  rectTo(lowerGroup, 15.655, 15.67, Y0 + 1.11, Y0 + 1.81, -4.21, -3.69, mat.mirror);
 
   // Comedor
   lowerGroup.add(rbox(1.04, 0.055, 1.86, 0.02, mat.oakWood, 14.70, Y0 + 0.74, -1.75));
